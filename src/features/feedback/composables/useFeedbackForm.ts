@@ -9,25 +9,33 @@ import type {
 } from '../types';
 import { hasFeedbackErrors, validateFeedback } from '../utils/validateFeedback';
 
+const NO_FIELD_ERRORS: FeedbackFieldErrors = {
+  name: null,
+  email: null,
+  message: null,
+};
+
 export const useFeedbackForm = () => {
   const name = ref('');
+  const email = ref('');
   const message = ref('');
   const botcheck = ref(false);
 
   const status = ref<FeedbackStatus>('idle');
   const errorReason = ref<FeedbackErrorReason | null>(null);
-  const fieldErrors = ref<FeedbackFieldErrors>({ name: false, message: false });
+  const fieldErrors = ref<FeedbackFieldErrors>({ ...NO_FIELD_ERRORS });
 
-  watch([name, message], ([nextName, nextMessage]) => {
+  watch([name, email, message], ([nextName, nextEmail, nextMessage]) => {
     const current = fieldErrors.value;
 
-    if (!current.name && !current.message) {
+    if (!hasFeedbackErrors(current)) {
       return;
     }
 
-    const errors = validateFeedback(nextName, nextMessage);
+    const errors = validateFeedback(nextName, nextEmail, nextMessage);
     fieldErrors.value = {
       name: current.name && errors.name,
+      email: current.email && errors.email,
       message: current.message && errors.message,
     };
   });
@@ -44,7 +52,7 @@ export const useFeedbackForm = () => {
       return;
     }
 
-    const errors = validateFeedback(name.value, message.value);
+    const errors = validateFeedback(name.value, email.value, message.value);
     fieldErrors.value = errors;
 
     if (hasFeedbackErrors(errors)) {
@@ -73,6 +81,7 @@ export const useFeedbackForm = () => {
         body: buildWeb3FormsFormData({
           accessKey,
           name: name.value,
+          email: email.value,
           message: message.value,
         }),
       });
@@ -89,8 +98,9 @@ export const useFeedbackForm = () => {
       status.value = 'success';
       errorReason.value = null;
       name.value = '';
+      email.value = '';
       message.value = '';
-      fieldErrors.value = { name: false, message: false };
+      fieldErrors.value = { ...NO_FIELD_ERRORS };
     } catch {
       status.value = 'error';
       errorReason.value = 'network';
@@ -99,6 +109,7 @@ export const useFeedbackForm = () => {
 
   return {
     name,
+    email,
     message,
     botcheck,
     status,

@@ -15,6 +15,7 @@ const fillAndSubmit = async (
   wrapper: ReturnType<typeof mountForm>,
 ): Promise<void> => {
   await wrapper.find('#feedback-name').setValue('Ada Lovelace');
+  await wrapper.find('#feedback-email').setValue('ada@example.com');
   await wrapper.find('#feedback-message').setValue('Hello there');
   await wrapper.find('form').trigger('submit');
   await flushPromises();
@@ -45,16 +46,23 @@ describe('FeedbackForm', () => {
     const wrapper = mountForm();
 
     expect(wrapper.find('label[for="feedback-name"]').text()).toContain('Name');
+    expect(wrapper.find('label[for="feedback-email"]').text()).toContain(
+      'Email',
+    );
     expect(wrapper.find('label[for="feedback-message"]').text()).toContain(
       'Message',
     );
     const markers = wrapper.findAll('.feedback__required');
-    expect(markers).toHaveLength(2);
+    expect(markers).toHaveLength(3);
     markers.forEach((marker) => {
       expect(marker.attributes('aria-hidden')).toBe('true');
     });
 
     expect(wrapper.find('#feedback-name').attributes('required')).toBeDefined();
+    expect(
+      wrapper.find('#feedback-email').attributes('required'),
+    ).toBeDefined();
+    expect(wrapper.find('#feedback-email').attributes('type')).toBe('email');
     expect(
       wrapper.find('#feedback-message').attributes('required'),
     ).toBeDefined();
@@ -71,6 +79,7 @@ describe('FeedbackForm', () => {
     await flushPromises();
 
     expect(wrapper.text()).toContain('Please enter your name.');
+    expect(wrapper.text()).toContain('Please enter your email so I can reply.');
     expect(wrapper.text()).toContain('Please enter a message.');
     expect(fetch).not.toHaveBeenCalled();
     expect(findToast()).toBeNull();
@@ -106,8 +115,33 @@ describe('FeedbackForm', () => {
     await flushPromises();
 
     expect(document.activeElement).toBe(
-      wrapper.find('#feedback-message').element,
+      wrapper.find('#feedback-email').element,
     );
+
+    wrapper.unmount();
+  });
+
+  it('reports a malformed email and focuses it', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const wrapper = mountForm();
+
+    await wrapper.find('#feedback-name').setValue('Ada Lovelace');
+    await wrapper.find('#feedback-email').setValue('ada@example');
+    await wrapper.find('#feedback-message').setValue('Hello there');
+    await wrapper.find('form').trigger('submit');
+    await flushPromises();
+
+    expect(wrapper.text()).toContain('Please enter a valid email address.');
+    expect(document.activeElement).toBe(
+      wrapper.find('#feedback-email').element,
+    );
+    expect(wrapper.find('#feedback-email').attributes('aria-invalid')).toBe(
+      'true',
+    );
+    expect(wrapper.find('#feedback-email').attributes('aria-describedby')).toBe(
+      'feedback-email-error',
+    );
+    expect(fetch).not.toHaveBeenCalled();
 
     wrapper.unmount();
   });

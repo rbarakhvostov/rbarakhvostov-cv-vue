@@ -28,13 +28,18 @@ describe('useFeedbackForm', () => {
 
     expect(form.status.value).toBe('error');
     expect(form.errorReason.value).toBe('validation');
-    expect(form.fieldErrors.value).toEqual({ name: true, message: true });
+    expect(form.fieldErrors.value).toEqual({
+      name: 'required',
+      email: 'required',
+      message: 'required',
+    });
     expect(fetch).not.toHaveBeenCalled();
   });
 
   it('reports a missing-key error and never calls fetch when the access key env var is unset', async () => {
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello';
     vi.stubGlobal('fetch', vi.fn());
     vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', '');
@@ -52,6 +57,7 @@ describe('useFeedbackForm', () => {
 
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello there';
 
     await form.submit();
@@ -62,6 +68,7 @@ describe('useFeedbackForm', () => {
     );
     expect(form.status.value).toBe('success');
     expect(form.name.value).toBe('');
+    expect(form.email.value).toBe('');
     expect(form.message.value).toBe('');
   });
 
@@ -84,6 +91,7 @@ describe('useFeedbackForm', () => {
 
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello there';
 
     const first = form.submit();
@@ -107,6 +115,7 @@ describe('useFeedbackForm', () => {
 
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello there';
 
     await form.submit();
@@ -121,6 +130,7 @@ describe('useFeedbackForm', () => {
 
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello there';
 
     await form.submit();
@@ -135,6 +145,7 @@ describe('useFeedbackForm', () => {
 
     const form = useFeedbackForm();
     form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
     form.message.value = 'Hello there';
     form.botcheck.value = true;
 
@@ -144,20 +155,87 @@ describe('useFeedbackForm', () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 
+  it('blocks submit when the email is malformed', async () => {
+    vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', 'test-key');
+    vi.stubGlobal('fetch', vi.fn());
+
+    const form = useFeedbackForm();
+    form.name.value = 'Ada';
+    form.email.value = 'ada@example';
+    form.message.value = 'Hello there';
+
+    await form.submit();
+
+    expect(form.status.value).toBe('error');
+    expect(form.errorReason.value).toBe('validation');
+    expect(form.fieldErrors.value.email).toBe('invalid');
+    expect(fetch).not.toHaveBeenCalled();
+  });
+
+  it('sends the email as the reply-to address', async () => {
+    vi.stubEnv('VITE_WEB3FORMS_ACCESS_KEY', 'test-key');
+    mockFetchOnce({ success: true, message: 'ok' });
+
+    const form = useFeedbackForm();
+    form.name.value = 'Ada';
+    form.email.value = 'ada@example.com';
+    form.message.value = 'Hello there';
+
+    await form.submit();
+
+    const [, init] = vi.mocked(fetch).mock.calls[0] ?? [];
+    const body = init?.body as FormData;
+
+    expect(body.get('email')).toBe('ada@example.com');
+    expect(body.get('replyto')).toBe('ada@example.com');
+  });
+
   it('clears a field error once that field becomes valid again', async () => {
     const form = useFeedbackForm();
     vi.stubGlobal('fetch', vi.fn());
 
     await form.submit();
-    expect(form.fieldErrors.value).toEqual({ name: true, message: true });
+    expect(form.fieldErrors.value).toEqual({
+      name: 'required',
+      email: 'required',
+      message: 'required',
+    });
 
     form.name.value = 'Ada Lovelace';
     await nextTick();
-    expect(form.fieldErrors.value).toEqual({ name: false, message: true });
+    expect(form.fieldErrors.value).toEqual({
+      name: null,
+      email: 'required',
+      message: 'required',
+    });
+
+    form.email.value = 'ada@example.com';
+    await nextTick();
+    expect(form.fieldErrors.value).toEqual({
+      name: null,
+      email: null,
+      message: 'required',
+    });
 
     form.message.value = 'Hello there';
     await nextTick();
-    expect(form.fieldErrors.value).toEqual({ name: false, message: false });
+    expect(form.fieldErrors.value).toEqual({
+      name: null,
+      email: null,
+      message: null,
+    });
+  });
+
+  it('downgrades a required email error to invalid while typing', async () => {
+    const form = useFeedbackForm();
+    vi.stubGlobal('fetch', vi.fn());
+
+    await form.submit();
+
+    form.email.value = 'ada@';
+    await nextTick();
+
+    expect(form.fieldErrors.value.email).toBe('invalid');
   });
 
   it('treats whitespace as still invalid while clearing', async () => {
@@ -169,7 +247,7 @@ describe('useFeedbackForm', () => {
     form.name.value = '   ';
     await nextTick();
 
-    expect(form.fieldErrors.value.name).toBe(true);
+    expect(form.fieldErrors.value.name).toBe('required');
   });
 
   it('does not raise new field errors while typing before a submit', async () => {
@@ -179,6 +257,10 @@ describe('useFeedbackForm', () => {
     form.message.value = '';
     await nextTick();
 
-    expect(form.fieldErrors.value).toEqual({ name: false, message: false });
+    expect(form.fieldErrors.value).toEqual({
+      name: null,
+      email: null,
+      message: null,
+    });
   });
 });

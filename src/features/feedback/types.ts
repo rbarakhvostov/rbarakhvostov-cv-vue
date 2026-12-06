@@ -3,10 +3,11 @@ export type FeedbackStatus = 'idle' | 'sending' | 'success' | 'error';
 export type FeedbackErrorReason =
   'validation' | 'missing-key' | 'network' | 'server';
 
-export type FeedbackFieldErrors = {
-  name: boolean;
-  message: boolean;
-};
+export type FeedbackFieldError = 'required' | 'invalid' | null;
+
+export type FeedbackFieldName = 'name' | 'email' | 'message';
+
+export type FeedbackFieldErrors = Record<FeedbackFieldName, FeedbackFieldError>;
 
 export type FeedbackToastTone = 'success' | 'error';
 
@@ -30,8 +31,11 @@ export type FeedbackCopy = {
   heading: string;
   subheading: string;
   nameLabel: string;
+  emailLabel: string;
   messageLabel: string;
   nameRequiredError: string;
+  emailRequiredError: string;
+  emailInvalidError: string;
   messageRequiredError: string;
   sendLabel: string;
   sendingLabel: string;

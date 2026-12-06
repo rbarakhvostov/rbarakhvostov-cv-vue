@@ -21,8 +21,28 @@ const mailtoHref = computed(
     'mailto:rbarakhvostov@gmail.com',
 );
 
-const { name, message, botcheck, status, errorReason, fieldErrors, submit } =
-  useFeedbackForm();
+const {
+  name,
+  email,
+  message,
+  botcheck,
+  status,
+  errorReason,
+  fieldErrors,
+  submit,
+} = useFeedbackForm();
+
+const emailErrorText = computed(() => {
+  if (fieldErrors.value.email === 'required') {
+    return copy.value.emailRequiredError;
+  }
+
+  if (fieldErrors.value.email === 'invalid') {
+    return copy.value.emailInvalidError;
+  }
+
+  return null;
+});
 
 const errorCopyFor = (reason: FeedbackErrorReason | null): string | null => {
   switch (reason) {
@@ -40,11 +60,18 @@ const errorCopyFor = (reason: FeedbackErrorReason | null): string | null => {
 const toast = ref<FeedbackToastPayload | null>(null);
 const submitButton = useTemplateRef<HTMLButtonElement>('submit-button');
 const nameInput = useTemplateRef<HTMLInputElement>('name-input');
+const emailInput = useTemplateRef<HTMLInputElement>('email-input');
 const messageInput = useTemplateRef<HTMLTextAreaElement>('message-input');
 
 const focusFirstInvalid = (): void => {
   if (fieldErrors.value.name) {
     nameInput.value?.focus();
+
+    return;
+  }
+
+  if (fieldErrors.value.email) {
+    emailInput.value?.focus();
 
     return;
   }
@@ -119,7 +146,7 @@ const onToastClose = (): void => {
             name="name"
             required
             autocomplete="name"
-            :aria-invalid="fieldErrors.name"
+            :aria-invalid="fieldErrors.name !== null"
             :aria-describedby="
               fieldErrors.name ? 'feedback-name-error' : undefined
             "
@@ -130,6 +157,35 @@ const onToastClose = (): void => {
             class="feedback__field-error"
           >
             {{ copy.nameRequiredError }}
+          </p>
+        </div>
+
+        <div class="feedback__field">
+          <label class="feedback__label" for="feedback-email">
+            {{ copy.emailLabel }}
+            <span class="feedback__required" aria-hidden="true">*</span>
+          </label>
+          <input
+            id="feedback-email"
+            ref="email-input"
+            v-model="email"
+            class="feedback__control"
+            type="email"
+            name="email"
+            required
+            autocomplete="email"
+            inputmode="email"
+            :aria-invalid="fieldErrors.email !== null"
+            :aria-describedby="
+              fieldErrors.email ? 'feedback-email-error' : undefined
+            "
+          />
+          <p
+            v-if="emailErrorText"
+            id="feedback-email-error"
+            class="feedback__field-error"
+          >
+            {{ emailErrorText }}
           </p>
         </div>
 
@@ -146,7 +202,7 @@ const onToastClose = (): void => {
             name="message"
             rows="5"
             required
-            :aria-invalid="fieldErrors.message"
+            :aria-invalid="fieldErrors.message !== null"
             :aria-describedby="
               fieldErrors.message ? 'feedback-message-error' : undefined
             "
