@@ -1,4 +1,5 @@
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { execFile } from 'node:child_process';
@@ -167,6 +168,15 @@ const workDir = await mkdtemp(join(tmpdir(), 'rb-og-'));
 try {
   await shoot(workDir, ogCard, 'og-image', 1200, 630);
   await shoot(workDir, iconCard, 'apple-touch-icon', 180, 180);
+
+  const version = createHash('sha256')
+    .update(await readFile(join(publicDir, 'og-image.png')))
+    .digest('hex')
+    .slice(0, 8);
+
+  console.log(
+    `OG_IMAGE_VERSION in src/features/resume/data/seo.ts → '${version}'`,
+  );
 } finally {
   await rm(workDir, { recursive: true, force: true });
 }

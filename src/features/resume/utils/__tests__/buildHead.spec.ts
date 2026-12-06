@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { getSeoCopy, seoCopy } from '../../data/seo';
+import { getSeoCopy, OG_IMAGE_VERSION, seoCopy } from '../../data/seo';
 import { fillExperienceYears } from '../experienceYears';
 import { buildHead, buildSitemap } from '../buildHead';
 
@@ -37,7 +37,7 @@ describe('buildHead', () => {
     const head = buildHead('ru');
 
     expect(head).toContain(
-      `<meta property="og:image" content="${SITE}/og-image.png" />`,
+      `<meta property="og:image" content="${SITE}/og-image.png?v=${OG_IMAGE_VERSION}" />`,
     );
     expect(head).toContain(`<meta property="og:url" content="${SITE}/ru/" />`);
   });

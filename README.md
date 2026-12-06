@@ -71,7 +71,7 @@ JSON-LD собирается из тех же модулей `data/` и `locales
 node scripts/build-og-image.mjs
 ```
 
-Рендерит `public/og-image.png` и `public/apple-touch-icon.png` через headless Chrome; результат коммитится. В сборку скрипт не входит — ни Chrome, ни новых зависимостей на CI и Netlify не требуется. Запускать при смене имени, роли или палитры.
+Рендерит `public/og-image.png` и `public/apple-touch-icon.png` через headless Chrome; результат коммитится. В сборку скрипт не входит — ни Chrome, ни новых зависимостей на CI и Netlify не требуется. Запускать при смене имени, роли или палитры. После перегенерации поднять `OG_IMAGE_VERSION` в `src/features/resume/data/seo.ts` — скрипт печатает новое значение, а тест упадёт, если забыть: соцсети кэшируют картинку по URL.
 
 ## Стек
 

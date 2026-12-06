@@ -11,7 +11,12 @@ export const SITE_URL = 'https://roman-barakhvostov-cv.netlify.app';
 // перестаёт верить `lastmod`, который систематически расходится с контентом.
 export const CONTENT_UPDATED = '2026-12-07';
 
-export const OG_IMAGE_PATH = '/og-image.png';
+// Соцсети и сканеры превью кэшируют картинку по URL, поэтому перерисованный
+// og-image под старым адресом месяцами показывается старым. Версия —
+// первые 8 символов sha256 файла; `__tests__/seo.spec.ts` падает, если файл
+// перегенерирован, а версия нет.
+export const OG_IMAGE_VERSION = '520c749b';
+export const OG_IMAGE_PATH = `/og-image.png?v=${OG_IMAGE_VERSION}`;
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
 
