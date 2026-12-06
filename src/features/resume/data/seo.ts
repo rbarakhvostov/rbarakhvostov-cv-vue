@@ -9,7 +9,7 @@ export const SITE_URL = 'https://roman-barakhvostov-cv.netlify.app';
 // `lastmod` в sitemap. Двигать при правке контента резюме (`data/`, `locales/`),
 // а не при правке вёрстки: дата сборки меняла бы её на каждый деплой, а Google
 // перестаёт верить `lastmod`, который систематически расходится с контентом.
-export const CONTENT_UPDATED = '2026-11-26';
+export const CONTENT_UPDATED = '2026-12-07';
 
 export const OG_IMAGE_PATH = '/og-image.png';
 export const OG_IMAGE_WIDTH = 1200;
@@ -28,18 +28,18 @@ export const absoluteUrl = (path: string): string => `${SITE_URL}${path}`;
 
 export const seoCopy = {
   en: {
-    title: 'Roman Barakhvostov — Senior Frontend Developer (React, Next.js)',
+    title: 'Roman Barakhvostov — Senior Frontend Developer (React)',
     description:
-      'Senior Frontend Developer with {years}+ years building production UIs in React, Next.js, TypeScript and Vue. Experience at Alfa-Bank, Senla, GP Solutions and EPAM.',
+      'Senior Frontend Developer: {years}+ years of React, Next.js, TypeScript and Vue at Alfa-Bank, Senla, GP Solutions and EPAM.',
     ogLocale: 'en_US',
     imageAlt: 'Roman Barakhvostov — Senior Frontend Developer',
     firstName: 'Roman',
     lastName: 'Barakhvostov',
   },
   ru: {
-    title: 'Роман Барахвостов — Senior Frontend-разработчик (React, Next.js)',
+    title: 'Роман Барахвостов — Senior Frontend-разработчик (React)',
     description:
-      'Senior Frontend-разработчик, более {years} лет в продакшене: React, Next.js, TypeScript, Vue. Опыт работы в Альфа-Банке, Senla, GP Solutions и EPAM. Резюме и контакты.',
+      'Senior Frontend-разработчик: более {years} лет с React, Next.js, TypeScript и Vue в Альфа-Банке, Senla, GP Solutions и EPAM.',
     ogLocale: 'ru_RU',
     imageAlt: 'Роман Барахвостов — Senior Frontend-разработчик',
     firstName: 'Роман',

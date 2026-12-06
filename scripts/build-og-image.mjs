@@ -22,12 +22,15 @@ const COLORS = {
   chipBg: '#2b2b28',
   chipFg: '#dedbd4',
   muted: '#b0b0ad',
+  ctaBg: '#ededea',
+  ctaFg: '#121211',
 };
 
 const NAME = 'Roman Barakhvostov';
 const ROLE = 'Senior Frontend Developer';
 const STACK = ['React', 'Next.js', 'TypeScript', 'Vue'];
 const SITE = 'roman-barakhvostov-cv.netlify.app';
+const CTA = 'View resume';
 
 const ogCard = `<!doctype html>
 <html lang="en">
@@ -46,17 +49,11 @@ const ogCard = `<!doctype html>
         flex-direction: column;
         justify-content: center;
         gap: 26px;
-        padding: 0 86px;
+        padding: 0 86px 96px;
         background: ${COLORS.bg};
         color: ${COLORS.text};
         font-family: Inter, system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
-      }
-      .rule {
-        width: 96px;
-        height: 5px;
-        border-radius: 3px;
-        background: ${COLORS.text};
       }
       h1 {
         font-size: 92px;
@@ -82,10 +79,28 @@ const ogCard = `<!doctype html>
         font-size: 25px;
         color: ${COLORS.chipFg};
       }
-      .site {
+      .footer {
         position: absolute;
         right: 86px;
         bottom: 54px;
+        left: 86px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .cta {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 30px;
+        border-radius: 999px;
+        background: ${COLORS.ctaBg};
+        font-size: 27px;
+        font-weight: 600;
+        letter-spacing: -0.005em;
+        color: ${COLORS.ctaFg};
+      }
+      .site {
         font-size: 24px;
         letter-spacing: 0.01em;
         color: ${COLORS.muted};
@@ -93,13 +108,15 @@ const ogCard = `<!doctype html>
     </style>
   </head>
   <body>
-    <div class="rule"></div>
     <h1>${NAME}</h1>
     <p class="role">${ROLE}</p>
     <div class="stack">
       ${STACK.map((item) => `<span class="chip">${item}</span>`).join('\n      ')}
     </div>
-    <span class="site">${SITE}</span>
+    <div class="footer">
+      <span class="cta">${CTA} <span aria-hidden="true">→</span></span>
+      <span class="site">${SITE}</span>
+    </div>
   </body>
 </html>
 `;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
-import { getSeoCopy } from '../../data/seo';
+import { getSeoCopy, seoCopy } from '../../data/seo';
+import { fillExperienceYears } from '../experienceYears';
 import { buildHead, buildSitemap } from '../buildHead';
 
 const SITE = 'https://roman-barakhvostov-cv.netlify.app';
@@ -57,10 +58,24 @@ describe('buildHead', () => {
     expect(jsonLd.match(/<\/script>/g)).toHaveLength(1);
   });
 
-  it('keeps the description within what search engines display', () => {
+  it('keeps the title within what search results and cards display', () => {
     for (const locale of ['en', 'ru'] as const) {
-      expect(getSeoCopy(locale).description.length).toBeLessThanOrEqual(165);
-      expect(getSeoCopy(locale).description.length).toBeGreaterThan(120);
+      expect(getSeoCopy(locale).title.length).toBeLessThanOrEqual(60);
+    }
+  });
+
+  it('keeps the description within what social previews display', () => {
+    for (const locale of ['en', 'ru'] as const) {
+      expect(getSeoCopy(locale).description.length).toBeLessThanOrEqual(125);
+      expect(getSeoCopy(locale).description.length).toBeGreaterThan(100);
+    }
+  });
+
+  it('keeps the description short once the years reach two digits', () => {
+    for (const locale of ['en', 'ru'] as const) {
+      const description = fillExperienceYears(seoCopy[locale].description, 10);
+
+      expect(description.length).toBeLessThanOrEqual(125);
     }
   });
 });
