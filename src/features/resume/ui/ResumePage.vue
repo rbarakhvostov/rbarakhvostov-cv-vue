@@ -81,6 +81,17 @@ main:focus-visible {
   outline: none;
 }
 
+@media print {
+  .page {
+    min-height: 0;
+  }
+
+  .page__inner {
+    max-width: none;
+    padding: 0;
+  }
+}
+
 @media (forced-colors: active) {
   .skip-link:focus {
     border: 1px solid CanvasText;

@@ -8,6 +8,7 @@
     "build": "run-p type-check \"build-only {@}\" --",
     "preview": "vite preview",
     "build-only": "vite build",
+    "build:pdf": "npm run build-only && node scripts/build-pdf.mjs",
     "type-check": "vue-tsc --build",
     "lint": "eslint . --cache",
     "lint:css": "stylelint \"src/**/*.{css,vue}\" --cache",

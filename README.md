@@ -49,6 +49,7 @@
 | Домен и тексты      | `src/features/resume/data/seo.ts` — `SITE_URL`, заголовки и описания по локалям            |
 | Карта сайта         | `dist/sitemap.xml` генерируется при сборке, `public/robots.txt` на неё ссылается           |
 | Превью ссылок       | `public/og-image.png` (1200×630), генерируется `node scripts/build-og-image.mjs`           |
+| PDF резюме          | `public/uploads/*.pdf`, печатаются из той же страницы — `npm run build:pdf`                |
 | Шрифты              | Inter лежит в `public/fonts/`, а не на `fonts.googleapis.com` — минус блокирующий запрос   |
 
 JSON-LD собирается из тех же модулей `data/` и `locales/`, что и сама страница, поэтому разметка не может разойтись с видимым текстом.
@@ -72,6 +73,14 @@ node scripts/build-og-image.mjs
 ```
 
 Рендерит `public/og-image.png` и `public/apple-touch-icon.png` через headless Chrome; результат коммитится. В сборку скрипт не входит — ни Chrome, ни новых зависимостей на CI и Netlify не требуется. Запускать при смене имени, роли или палитры. После перегенерации поднять `OG_IMAGE_VERSION` в `src/features/resume/data/seo.ts` — скрипт печатает новое значение, а тест упадёт, если забыть: соцсети кэшируют картинку по URL.
+
+### Обновление PDF
+
+```sh
+npm run build:pdf
+```
+
+Печатает `public/uploads/*.pdf` для обеих локалей из собранного `dist/` тем же headless Chrome (`--print-to-pdf`). Отдельного текста у PDF нет: это та же страница под `@media print`, поэтому после правки `data/` или `locales/` достаточно прогнать команду и закоммитить файлы — расходиться с сайтом им больше нечем. В сборку скрипт не входит по той же причине, что и og-image. Число лет опыта внутри PDF скрипт сам записывает в `PDF_EXPERIENCE_YEARS` (`src/features/resume/data/career.ts`); руками его не трогают, а тест напомнит, если файлы остались прошлогодними.
 
 ## Стек
 

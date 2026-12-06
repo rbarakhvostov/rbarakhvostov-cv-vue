@@ -80,6 +80,21 @@ defineProps<{
   }
 }
 
+@media print {
+  .skills {
+    margin-top: 26px;
+  }
+
+  .skills__heading,
+  .skills__rule {
+    break-after: avoid;
+  }
+
+  .skills__list {
+    gap: 6px;
+  }
+}
+
 @media (forced-colors: active) {
   .skills__rule {
     background: CanvasText;

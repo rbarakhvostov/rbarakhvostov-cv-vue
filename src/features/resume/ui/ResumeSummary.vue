@@ -57,4 +57,12 @@ const parts = computed(() => splitSummary(summary, getExperienceYears()));
 .summary a:hover {
   color: var(--color-accent);
 }
+
+@media print {
+  .summary {
+    margin-top: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
 </style>

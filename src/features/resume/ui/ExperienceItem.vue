@@ -172,6 +172,42 @@ defineProps<{
   }
 }
 
+@media print {
+  /* Те же две колонки, но на float, а не на flex: Chrome не разрывает
+     флекс-контейнер между страницами, поэтому место работы с шестью буллетами
+     уезжало на следующий лист целиком и оставляло треть страницы пустой.
+     Блок с float переносится по буллетам. */
+  .job {
+    display: block;
+    margin-top: 14px;
+    padding-top: 16px;
+  }
+
+  .job__meta {
+    float: left;
+    width: 208px;
+  }
+
+  .job__body {
+    margin-left: 244px;
+  }
+
+  .job__meta,
+  .job__bullets li {
+    break-inside: avoid;
+  }
+
+  .job__role {
+    margin-bottom: 8px;
+    break-after: avoid;
+  }
+
+  .job__bullets {
+    gap: 6px;
+    line-height: 1.5;
+  }
+}
+
 @media (forced-colors: active) {
   .job {
     background: none;

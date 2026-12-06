@@ -118,7 +118,17 @@ a:hover {
 }
 
 @media print {
+  @page {
+    size: a4;
+    margin: 14mm 13mm;
+  }
+
   :root {
+    /* Chrome печатает фоны только с этим флагом, а на фонах держится вся
+       графика страницы: линейки-разделители и .skills__rule — градиенты,
+       маркеры буллетов — псевдоэлементы, подложки чипов — background. Без
+       него печатается голый текст. */
+    print-color-adjust: exact;
     --color-bg: #fffdf8;
     --color-surface: #f3f1ea;
     --color-text: #1a1a18;
@@ -136,7 +146,7 @@ a:hover {
 
   html,
   body {
-    background: #fff;
+    background: var(--color-bg);
   }
 
   [data-print-hide] {

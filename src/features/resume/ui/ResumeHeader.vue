@@ -106,4 +106,10 @@ const targetFor = (href: string): '_blank' | undefined =>
     gap: 10px;
   }
 }
+
+@media print {
+  .header__roles {
+    margin-bottom: 10px;
+  }
+}
 </style>
