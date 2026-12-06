@@ -16,7 +16,19 @@ describe('ResumeToolbar', () => {
       themeToggle
         ?.findAll('button')
         .map((button) => button.attributes('data-value')),
-    ).toEqual(['light', 'dark']);
+    ).toEqual(['light', 'dark', 'system']);
+
+    wrapper.unmount();
+  });
+
+  it('gives every theme segment an accessible name and an icon', () => {
+    const wrapper = mount(ResumeToolbar);
+    const [, themeToggle] = wrapper.findAll('.segmented');
+
+    themeToggle?.findAll('button').forEach((button) => {
+      expect(button.attributes('aria-label')).toBeTruthy();
+      expect(button.find('svg').attributes('aria-hidden')).toBe('true');
+    });
 
     wrapper.unmount();
   });

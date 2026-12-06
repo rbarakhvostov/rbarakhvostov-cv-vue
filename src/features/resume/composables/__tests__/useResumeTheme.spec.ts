@@ -6,6 +6,7 @@ const STORAGE_KEY = 'rb-resume-theme';
 
 type SystemTheme = {
   setPrefersLight: (next: boolean) => void;
+  listenerCount: () => number;
 };
 
 const stubSystemTheme = (prefersLight: boolean): SystemTheme => {
@@ -38,14 +39,20 @@ const stubSystemTheme = (prefersLight: boolean): SystemTheme => {
         listener({ matches: next } as MediaQueryListEvent);
       });
     },
+    listenerCount: () => listeners.size,
   };
 };
 
 const resetThemeState = (): void => {
   localStorage.clear();
   document.documentElement.removeAttribute('data-theme');
+  document.documentElement.removeAttribute('data-theme-pref');
   useResumeTheme().setTheme('dark');
   localStorage.clear();
+};
+
+const readPreferenceAttribute = (): string | undefined => {
+  return document.documentElement.dataset.themePref;
 };
 
 describe('useResumeTheme', () => {
@@ -64,11 +71,13 @@ describe('useResumeTheme', () => {
 
     initResumeTheme();
 
-    const { theme, isDark, isLight } = useResumeTheme();
+    const { theme, preference, isDark, isLight } = useResumeTheme();
     expect(theme.value).toBe('light');
+    expect(preference.value).toBe('system');
     expect(isLight.value).toBe(true);
     expect(isDark.value).toBe(false);
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(readPreferenceAttribute()).toBe('system');
   });
 
   it('uses dark when the system prefers dark and nothing is stored', () => {
@@ -96,11 +105,28 @@ describe('useResumeTheme', () => {
 
     initResumeTheme();
 
-    const { theme, isDark, isLight } = useResumeTheme();
+    const { theme, preference, isDark, isLight } = useResumeTheme();
     expect(theme.value).toBe('light');
+    expect(preference.value).toBe('light');
     expect(isDark.value).toBe(false);
     expect(isLight.value).toBe(true);
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(readPreferenceAttribute()).toBe('light');
+  });
+
+  it('follows the system when "system" is the stored preference', () => {
+    const system = stubSystemTheme(false);
+    localStorage.setItem(STORAGE_KEY, 'system');
+
+    initResumeTheme();
+
+    const { theme, preference } = useResumeTheme();
+    expect(theme.value).toBe('dark');
+    expect(preference.value).toBe('system');
+
+    system.setPrefersLight(true);
+    expect(theme.value).toBe('light');
+    expect(readPreferenceAttribute()).toBe('system');
   });
 
   it('prefers the stored theme over the system one', () => {
@@ -163,14 +189,57 @@ describe('useResumeTheme', () => {
   });
 
   it('setTheme applies the theme and persists it', () => {
-    const { setTheme, theme, isDark } = useResumeTheme();
+    const { setTheme, theme, preference, isDark } = useResumeTheme();
 
     setTheme('light');
 
     expect(theme.value).toBe('light');
+    expect(preference.value).toBe('light');
     expect(isDark.value).toBe(false);
     expect(document.documentElement.dataset.theme).toBe('light');
+    expect(readPreferenceAttribute()).toBe('light');
     expect(localStorage.getItem(STORAGE_KEY)).toBe('light');
+  });
+
+  it('setTheme("system") hands control back to the system', () => {
+    const system = stubSystemTheme(false);
+
+    initResumeTheme();
+
+    const { setTheme, theme, preference } = useResumeTheme();
+    setTheme('light');
+    expect(theme.value).toBe('light');
+
+    setTheme('system');
+
+    expect(preference.value).toBe('system');
+    expect(theme.value).toBe('dark');
+    expect(localStorage.getItem(STORAGE_KEY)).toBe('system');
+    expect(readPreferenceAttribute()).toBe('system');
+
+    system.setPrefersLight(true);
+    expect(theme.value).toBe('light');
+    expect(document.documentElement.dataset.theme).toBe('light');
+  });
+
+  it('does not stack system listeners when "system" is picked twice', () => {
+    const system = stubSystemTheme(false);
+
+    const { setTheme } = useResumeTheme();
+    setTheme('system');
+    setTheme('system');
+
+    expect(system.listenerCount()).toBe(1);
+  });
+
+  it('drops the system listener once an explicit theme is picked', () => {
+    const system = stubSystemTheme(false);
+
+    const { setTheme } = useResumeTheme();
+    setTheme('system');
+    setTheme('dark');
+
+    expect(system.listenerCount()).toBe(0);
   });
 
   it('falls back to the system theme when reading storage throws', () => {

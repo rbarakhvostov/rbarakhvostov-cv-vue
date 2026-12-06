@@ -19,8 +19,8 @@ const model = defineModel<T>({ required: true });
 const { options } = defineProps<{
   options: readonly Option[];
   label: string;
-  // Подсветку рисует CSS по `html[data-theme]`, а не по `.is-on`: пререндер не
-  // знает тему посетителя и всегда отдаёт `is-on` на «тёмной».
+  // Подсветку рисует CSS по `html[data-theme-pref]`, а не по `.is-on`:
+  // пререндер не знает выбор посетителя и всегда отдаёт `is-on` на «тёмной».
   paintFromDocumentTheme?: boolean;
 }>();
 
@@ -113,14 +113,23 @@ const onSelect = (option: Option): void => {
   z-index: 1;
 }
 
-/* Пилюля темы рисуется от `html[data-theme]`, который инлайн-скрипт ставит до
-   первой отрисовки: в пререндеренной разметке `is-on` всегда на «тёмной», и у
-   светлого посетителя первый кадр подсветил бы не тот сегмент. На
+/* Пилюля темы рисуется от `html[data-theme-pref]`, который инлайн-скрипт
+   ставит до первой отрисовки: в пререндеренной разметке `is-on` всегда на
+   «тёмной», и у светлого посетителя первый кадр подсветил бы не тот сегмент.
+   Нужен именно `data-theme-pref`, а не `data-theme`: последний несёт
+   разрешённую тему и не отличает «тёмная» от «авто, сейчас тёмная». На
    `prefers-color-scheme` здесь завязываться нельзя — он не знает о сохранённом
    выборе. */
 .segmented:not(.segmented--theme) .segmented__btn.is-on,
-html[data-theme='light'] .segmented--theme .segmented__btn[data-value='light'],
-html[data-theme='dark'] .segmented--theme .segmented__btn[data-value='dark'] {
+html[data-theme-pref='light']
+  .segmented--theme
+  .segmented__btn[data-value='light'],
+html[data-theme-pref='dark']
+  .segmented--theme
+  .segmented__btn[data-value='dark'],
+html[data-theme-pref='system']
+  .segmented--theme
+  .segmented__btn[data-value='system'] {
   background: var(--control-raised);
   color: var(--color-text);
   box-shadow: var(--control-raised-shadow);
@@ -140,10 +149,15 @@ html[data-theme='dark'] .segmented--theme .segmented__btn[data-value='dark'] {
    индикатором выбора — тот же список селекторов. */
 @media (forced-colors: active) {
   .segmented:not(.segmented--theme) .segmented__btn.is-on,
-  html[data-theme='light']
+  html[data-theme-pref='light']
     .segmented--theme
     .segmented__btn[data-value='light'],
-  html[data-theme='dark'] .segmented--theme .segmented__btn[data-value='dark'] {
+  html[data-theme-pref='dark']
+    .segmented--theme
+    .segmented__btn[data-value='dark'],
+  html[data-theme-pref='system']
+    .segmented--theme
+    .segmented__btn[data-value='system'] {
     border: 2px solid Highlight;
   }
 }

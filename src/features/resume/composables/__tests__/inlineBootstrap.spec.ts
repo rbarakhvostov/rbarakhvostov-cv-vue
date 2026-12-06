@@ -20,6 +20,7 @@ type Globals = {
 type Result = {
   replaced: string | null;
   theme: string | undefined;
+  themePref: string | undefined;
 };
 
 const run = ({
@@ -32,7 +33,9 @@ const run = ({
   prefersLight = false,
 }: Globals): Result => {
   const replace = vi.fn();
-  const root: { dataset: { theme?: string } } = { dataset: {} };
+  const root: { dataset: { theme?: string; themePref?: string } } = {
+    dataset: {},
+  };
 
   const localStorageStub = {
     getItem: (key: string): string | null => {
@@ -70,6 +73,7 @@ const run = ({
   return {
     replaced: replace.mock.calls[0]?.[0] ?? null,
     theme: root.dataset.theme,
+    themePref: root.dataset.themePref,
   };
 };
 
@@ -146,9 +150,10 @@ describe('инлайн-скрипт index.html', () => {
 
   describe('тема', () => {
     it('берёт сохранённое значение', () => {
-      expect(run({ stored: { 'rb-resume-theme': 'light' } }).theme).toBe(
-        'light',
-      );
+      const result = run({ stored: { 'rb-resume-theme': 'light' } });
+
+      expect(result.theme).toBe('light');
+      expect(result.themePref).toBe('light');
     });
 
     it('иначе следует системной', () => {
@@ -156,15 +161,42 @@ describe('инлайн-скрипт index.html', () => {
       expect(run({ prefersLight: false }).theme).toBe('dark');
     });
 
-    it('не трогает тему, когда уводит на другую локаль', () => {
-      expect(run({ languages: ['ru'] }).theme).toBeUndefined();
+    it('без сохранённого выбора помечает предпочтение системным', () => {
+      expect(run({ prefersLight: true }).themePref).toBe('system');
     });
 
-    // Пилюля в переключателе темы рисуется селектором по этому атрибуту, так
-    // что он обязан быть в разметке ещё до того, как отработает скрипт.
-    it('отдаёт data-theme на <html> до выполнения скрипта', () => {
+    it('считает сохранённое system обращением к системной теме', () => {
+      const result = run({
+        stored: { 'rb-resume-theme': 'system' },
+        prefersLight: true,
+      });
+
+      expect(result.theme).toBe('light');
+      expect(result.themePref).toBe('system');
+    });
+
+    it('считает испорченное значение темы отсутствующим', () => {
+      const result = run({
+        stored: { 'rb-resume-theme': 'neon' },
+        prefersLight: true,
+      });
+
+      expect(result.theme).toBe('light');
+      expect(result.themePref).toBe('system');
+    });
+
+    it('не трогает тему, когда уводит на другую локаль', () => {
+      const result = run({ languages: ['ru'] });
+
+      expect(result.theme).toBeUndefined();
+      expect(result.themePref).toBeUndefined();
+    });
+
+    // Пилюля в переключателе темы рисуется селектором по этим атрибутам, так
+    // что они обязаны быть в разметке ещё до того, как отработает скрипт.
+    it('отдаёт data-theme и data-theme-pref на <html> до выполнения скрипта', () => {
       expect(readFileSync(INDEX_HTML, 'utf8')).toContain(
-        '<html lang="en" data-theme="dark">',
+        '<html lang="en" data-theme="dark" data-theme-pref="system">',
       );
     });
   });

@@ -1,12 +1,16 @@
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 
-import { en } from '../../locales/en';
-import { ru } from '../../locales/ru';
+import { getResumeCopy } from '../../locales';
+import { getExperienceYears } from '../../utils/experienceYears';
 import ResumeSummary from '../ResumeSummary.vue';
 
 describe('ResumeSummary', () => {
   it('highlights the title and years in English and Russian summaries', () => {
+    const years = getExperienceYears();
+    const en = getResumeCopy('en');
+    const ru = getResumeCopy('ru');
+
     const enWrapper = mount(ResumeSummary, {
       props: { summary: en.summary, newTabHint: en.newTabHint },
     });
@@ -16,9 +20,20 @@ describe('ResumeSummary', () => {
 
     expect(
       enWrapper.findAll('.summary__highlight').map((node) => node.text()),
-    ).toEqual(['Senior Frontend Developer', '6 years']);
+    ).toEqual(['Senior Frontend Developer', `${years} years`]);
     expect(
       ruWrapper.findAll('.summary__highlight').map((node) => node.text()),
-    ).toEqual(['Senior Frontend-разработчик', '6-летним']);
+    ).toEqual(['Senior Frontend-разработчик', `${years}-летним`]);
+  });
+
+  it('leaves no unresolved placeholder in the rendered summary', () => {
+    const wrapper = mount(ResumeSummary, {
+      props: {
+        summary: getResumeCopy('en').summary,
+        newTabHint: getResumeCopy('en').newTabHint,
+      },
+    });
+
+    expect(wrapper.text()).not.toContain('{years}');
   });
 });

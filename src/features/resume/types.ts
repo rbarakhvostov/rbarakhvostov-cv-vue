@@ -2,6 +2,8 @@ export type Locale = 'en' | 'ru';
 
 export type Theme = 'light' | 'dark';
 
+export type ThemePreference = Theme | 'system';
+
 export type RoleKey = 'roleReactNextAi' | 'roleReact' | 'roleVue';
 
 export type JobId = 'alfa' | 'senla' | 'gp' | 'epam';
@@ -20,6 +22,7 @@ export type ResumeCopy = {
   themeGroupLabel: string;
   lightLabel: string;
   darkLabel: string;
+  systemLabel: string;
   pdfLabel: string;
   newTabHint: string;
   jobs: Record<JobId, readonly string[]>;

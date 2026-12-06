@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="dark" data-theme-pref="system">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -61,8 +61,12 @@
         }
 
         var theme = read(THEME_KEY);
+        var themePref = theme;
 
+        // Явный выбор light/dark побеждает; 'system', мусор и пустой storage
+        // одинаково означают «следовать системе».
         if (theme !== 'light' && theme !== 'dark') {
+          themePref = 'system';
           theme =
             window.matchMedia &&
             window.matchMedia('(prefers-color-scheme: light)').matches
@@ -71,6 +75,7 @@
         }
 
         document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.themePref = themePref;
       })();
     </script>
   </head>

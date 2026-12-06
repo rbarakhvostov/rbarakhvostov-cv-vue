@@ -5,7 +5,7 @@ export const en: ResumeCopy = {
   roleLine:
     'Software Engineer | Frontend Developer | React Developer | Next.js Developer | TypeScript Developer | AI-Assisted Developer',
   summary:
-    "Senior Frontend Developer with over 6 years of hands-on experience in building high-quality user interfaces. Proficient in React, TypeScript, and JavaScript, with additional expertise in Next.js, Vue, and React Native. I actively leverage modern AI-powered tools (such as Claude Code, Cursor, GitHub Copilot, Kilo Code, DeepSeek, ChatGPT) to accelerate development workflows, improve code quality, and streamline debugging processes. Beyond development, I have extensive experience conducting technical interviews and participating in client and stakeholder presentations, effectively bridging the gap between technical implementation and business goals. I also have a strong background in mentoring and technical leadership, including active participation in the RS School program. I am ready to apply my technical stack and expertise to drive the growth of your company's products.",
+    "Senior Frontend Developer with over {years} years of hands-on experience in building high-quality user interfaces. Proficient in React, TypeScript, and JavaScript, with additional expertise in Next.js, Vue, and React Native. I actively leverage modern AI-powered tools (such as Claude Code, Cursor, GitHub Copilot, Kilo Code, DeepSeek, ChatGPT) to accelerate development workflows, improve code quality, and streamline debugging processes. Beyond development, I have extensive experience conducting technical interviews and participating in client and stakeholder presentations, effectively bridging the gap between technical implementation and business goals. I also have a strong background in mentoring and technical leadership, including active participation in the RS School program. I am ready to apply my technical stack and expertise to drive the growth of your company's products.",
   expHeading: 'PROFESSIONAL EXPERIENCE',
   skillsHeading: 'SKILLS',
   roleReactNextAi:
@@ -19,6 +19,7 @@ export const en: ResumeCopy = {
   themeGroupLabel: 'Theme',
   lightLabel: 'Light theme',
   darkLabel: 'Dark theme',
+  systemLabel: 'Follow the system theme',
   pdfLabel: 'Download CV as PDF',
   newTabHint: '(opens in a new tab)',
   jobs: {

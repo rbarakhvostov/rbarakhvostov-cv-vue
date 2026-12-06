@@ -93,6 +93,28 @@ describe('SegmentedToggle', () => {
     expect(wrapper.emitted('select')?.[0]).toEqual(['ru']);
   });
 
+  it('marks exactly one segment as selected among three options', async () => {
+    const threeOptions = [
+      { value: 'light', ariaLabel: 'Light' },
+      { value: 'dark', ariaLabel: 'Dark' },
+      { value: 'system', ariaLabel: 'System' },
+    ] as const;
+
+    const wrapper = mount(SegmentedToggle, {
+      props: { modelValue: 'system', options: threeOptions, label: 'Theme' },
+    });
+
+    const buttons = wrapper.findAll('button');
+
+    expect(buttons).toHaveLength(3);
+    expect(wrapper.findAll('.is-on')).toHaveLength(1);
+    expect(buttons[2]?.attributes('aria-pressed')).toBe('true');
+    expect(buttons[2]?.attributes('aria-label')).toBe('System');
+    expect(buttons[0]?.attributes('aria-pressed')).toBe('false');
+
+    wrapper.unmount();
+  });
+
   it('marks exactly one segment as selected', async () => {
     const wrapper = mount(SegmentedToggle, {
       props: { modelValue: 'en', options, label: 'Language' },
@@ -174,25 +196,30 @@ describe('SegmentedToggle selected styling', () => {
   const unguarded =
     /(?<!\.segmented:not\(\.segmented--theme\) )\.segmented__btn\.is-on/;
 
-  it('paints the theme toggle from html[data-theme], not from .is-on', () => {
-    expect(style).toContain(
-      "html[data-theme='light'] .segmented--theme .segmented__btn[data-value='light']",
-    );
-    expect(style).toContain(
-      "html[data-theme='dark'] .segmented--theme .segmented__btn[data-value='dark']",
-    );
+  const selectorFor = (value: string): string =>
+    `html[data-theme-pref='${value}'] .segmented--theme .segmented__btn[data-value='${value}']`;
+
+  it('paints the theme toggle from html[data-theme-pref], not from .is-on', () => {
+    for (const value of ['light', 'dark', 'system']) {
+      expect(style).toContain(selectorFor(value));
+    }
+
     expect(unguarded.test(style)).toBe(false);
+  });
+
+  // `data-theme` несёт разрешённую тему: по нему «авто, сейчас тёмная» не
+  // отличить от явно выбранной тёмной, и подсветились бы оба сегмента.
+  it('never paints the theme toggle from the resolved theme', () => {
+    expect(style).not.toContain("html[data-theme='");
   });
 
   it('keeps the forced-colors outline on the same selectors', () => {
     const forcedColors = style.slice(style.indexOf('@media (forced-colors'));
 
-    expect(forcedColors).toContain(
-      "html[data-theme='light'] .segmented--theme .segmented__btn[data-value='light']",
-    );
-    expect(forcedColors).toContain(
-      "html[data-theme='dark'] .segmented--theme .segmented__btn[data-value='dark']",
-    );
+    for (const value of ['light', 'dark', 'system']) {
+      expect(forcedColors).toContain(selectorFor(value));
+    }
+
     expect(forcedColors).toContain('border: 2px solid Highlight');
   });
 });

@@ -9,11 +9,11 @@ import {
 } from '../composables/useResumeLocale';
 import { useResumeTheme } from '../composables/useResumeTheme';
 import { LOCALE_PATHS } from '../data/seo';
-import type { Locale, Theme } from '../types';
+import type { Locale, ThemePreference } from '../types';
 import PdfDownloadLink from './PdfDownloadLink.vue';
 
 const { locale, copy } = useResumeLocale();
-const { theme, setTheme } = useResumeTheme();
+const { preference, setTheme } = useResumeTheme();
 
 const langOptions = [
   { value: 'en', label: 'EN', href: LOCALE_PATHS.en },
@@ -29,7 +29,8 @@ const themeOptions = computed(
     [
       { value: 'light' as const, ariaLabel: copy.value.lightLabel },
       { value: 'dark' as const, ariaLabel: copy.value.darkLabel },
-    ] satisfies readonly { value: Theme; ariaLabel: string }[],
+      { value: 'system' as const, ariaLabel: copy.value.systemLabel },
+    ] satisfies readonly { value: ThemePreference; ariaLabel: string }[],
 );
 </script>
 
@@ -44,7 +45,7 @@ const themeOptions = computed(
         @select="rememberLocale"
       />
       <SegmentedToggle
-        :model-value="theme"
+        :model-value="preference"
         :options="themeOptions"
         :label="copy.themeGroupLabel"
         paint-from-document-theme
@@ -73,7 +74,7 @@ const themeOptions = computed(
             <line x1="11.83" y1="4.17" x2="12.95" y2="3.05" />
           </svg>
           <svg
-            v-else
+            v-else-if="option.value === 'dark'"
             width="16"
             height="16"
             viewBox="0 0 16 16"
@@ -81,6 +82,21 @@ const themeOptions = computed(
             aria-hidden="true"
           >
             <path d="M8.5 1.6a6.5 6.5 0 1 0 5.9 9.2 6.5 6.5 0 0 1-5.9-9.2z" />
+          </svg>
+          <svg
+            v-else
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="1.6" y="2.6" width="12.8" height="8.8" rx="1.6" />
+            <line x1="5.5" y1="14" x2="10.5" y2="14" />
           </svg>
         </template>
       </SegmentedToggle>

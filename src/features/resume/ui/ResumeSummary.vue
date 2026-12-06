@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 
+import { getExperienceYears } from '../utils/experienceYears';
 import { splitSummary } from '../utils/splitSummary';
 
 const { summary, newTabHint } = defineProps<{
@@ -8,7 +9,7 @@ const { summary, newTabHint } = defineProps<{
   newTabHint: string;
 }>();
 
-const parts = computed(() => splitSummary(summary));
+const parts = computed(() => splitSummary(summary, getExperienceYears()));
 </script>
 
 <template>

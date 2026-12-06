@@ -5,11 +5,13 @@ type SummaryMark = {
   kind: Exclude<SummaryPartKind, 'text'>;
 };
 
-const MARKS: readonly SummaryMark[] = [
+// Стаж приходит числом, поэтому фразы с ним собираются под текущий год —
+// иначе подсветка отвалилась бы ровно в тот момент, когда число сменится.
+const buildMarks = (years: number): readonly SummaryMark[] => [
   { text: 'Senior Frontend Developer', kind: 'highlight' },
   { text: 'Senior Frontend-разработчик', kind: 'highlight' },
-  { text: '6 years', kind: 'highlight' },
-  { text: '6-летним', kind: 'highlight' },
+  { text: `${years} years`, kind: 'highlight' },
+  { text: `${years}-летним`, kind: 'highlight' },
   { text: 'RS School', kind: 'link' },
 ];
 
@@ -19,14 +21,14 @@ type Hit = {
   mark: SummaryMark;
 };
 
-export const splitSummary = (value: string): SummaryPart[] => {
+export const splitSummary = (value: string, years: number): SummaryPart[] => {
   if (value.length === 0) {
     return [];
   }
 
   const hits: Hit[] = [];
 
-  for (const mark of MARKS) {
+  for (const mark of buildMarks(years)) {
     let from = 0;
     while (from < value.length) {
       const start = value.indexOf(mark.text, from);
