@@ -117,7 +117,7 @@ const themeOptions = computed(
 .toolbar__controls {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 28px;
 }
 
 .toolbar svg {
