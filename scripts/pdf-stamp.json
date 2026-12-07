@@ -1,0 +1,10 @@
+{
+  "files": [
+    "src/features/resume/data/contacts.ts",
+    "src/features/resume/data/jobs.ts",
+    "src/features/resume/data/skills.ts",
+    "src/features/resume/locales/en.ts",
+    "src/features/resume/locales/ru.ts"
+  ],
+  "hash": "b20dceef7df9cfa3"
+}

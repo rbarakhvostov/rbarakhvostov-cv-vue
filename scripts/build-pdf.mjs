@@ -1,4 +1,5 @@
 import { execFile } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
@@ -17,6 +18,19 @@ const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
 const distDir = join(root, 'dist');
 const uploadsDir = join(root, 'public', 'uploads');
 const careerFile = join(root, 'src', 'features', 'resume', 'data', 'career.ts');
+const stampFile = join(root, 'scripts', 'pdf-stamp.json');
+
+// Модули, из которых набран текст внутри PDF. Их хэш и стережёт `pdfStamp.spec.ts`:
+// правка буллета или навыка без перепечатки файлов иначе проходит молча —
+// `PDF_EXPERIENCE_YEARS` ловит только смену года, а не текста. Вёрстка сюда
+// намеренно не входит: тогда guard дёргался бы на любой правке компонента.
+const CONTENT_FILES = [
+  'src/features/resume/data/contacts.ts',
+  'src/features/resume/data/jobs.ts',
+  'src/features/resume/data/skills.ts',
+  'src/features/resume/locales/en.ts',
+  'src/features/resume/locales/ru.ts',
+];
 
 // Английскую версию печатаем с `/en/`, а не с корня. Инлайн-скрипт в
 // index.html уводит с `/` на `/ru/`, когда storage пуст, а navigator.languages
@@ -117,6 +131,32 @@ const print = async (origin, profileDir, page) => {
   console.log(`public/uploads/${page.file} (${Math.round(size / 1024)} KB)`);
 };
 
+// Имя файла идёт в хэш вместе с содержимым: иначе переименование или
+// перестановка модулей прошли бы незамеченными.
+const hashContent = async () => {
+  const hash = createHash('sha256');
+
+  for (const file of CONTENT_FILES) {
+    hash.update(file);
+    hash.update(await readFile(join(root, file)));
+  }
+
+  return hash.digest('hex').slice(0, 16);
+};
+
+const stampContent = async () => {
+  const hash = await hashContent();
+
+  // Формат совпадает с выводом Prettier, чтобы `npm run format` не трогал файл.
+  await writeFile(
+    stampFile,
+    `${JSON.stringify({ files: CONTENT_FILES, hash }, null, 2)}\n`,
+    'utf8',
+  );
+
+  console.log(`scripts/pdf-stamp.json → ${hash}`);
+};
+
 const stampExperienceYears = async () => {
   const source = await readFile(careerFile, 'utf8');
   const startYear = Number(source.match(/CAREER_START_YEAR = (\d+)/)?.[1]);
@@ -152,6 +192,7 @@ try {
   }
 
   await stampExperienceYears();
+  await stampContent();
 } finally {
   server.close();
   await rm(profileDir, { recursive: true, force: true });
