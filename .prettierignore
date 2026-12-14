@@ -8,3 +8,6 @@ package-lock.json
 # Файл подтверждения Google Search Console: содержимое должно байт в байт
 # совпадать с тем, что выдал Google.
 public/google*.html
+
+# Файл подтверждения Яндекс.Вебмастера: то же требование — байт в байт.
+public/yandex_*.html
