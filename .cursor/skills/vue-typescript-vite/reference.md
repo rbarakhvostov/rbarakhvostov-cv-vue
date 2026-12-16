@@ -9,17 +9,16 @@ Prefer setup syntax. Keep stores thin: state + actions that mutate client state.
 ```ts
 export const useUiStore = defineStore('ui', () => {
   const sidebarOpen = ref(false);
-  const theme = ref<'light' | 'dark'>('light');
 
   const toggleSidebar = (): void => {
     sidebarOpen.value = !sidebarOpen.value;
   };
 
-  const isDark = computed(() => theme.value === 'dark');
-
-  return { sidebarOpen, theme, isDark, toggleSidebar };
+  return { sidebarOpen, toggleSidebar };
 });
 ```
+
+The resume theme does not belong in a store. It stays in `useResumeTheme` as `ThemePreference` (`light | dark | system`).
 
 - Store id is a stable string. Do not rename casually (devtools + persistence).
 - Return only what consumers need. Do not return private helpers.
@@ -47,7 +46,7 @@ export const useUiStore = defineStore('ui', () => {
 
 ## Data fetching
 
-The feedback form is the existing one-shot: `async` `submit` in `useFeedbackForm`, with `ref`s for status and error. It posts `FormData` and does not cache a response. Do not wrap it in a query library.
+The feedback form is the existing one-shot: `async` `submit` in `useFeedbackForm`, with `ref`s for status and error. It posts `FormData` — name, a required email, and a message — and does not cache a response. `buildWeb3FormsFormData` sends the address as both `email` and `replyto`. Do not wrap it in a query library.
 
 Component-local one-shots (user click, form submit): an `async` arrow function plus `ref`s for pending/error.
 
@@ -68,7 +67,7 @@ export const useUser = (id: MaybeRefOrGetter<string>) => {
 
 ## provide / inject
 
-Use only for deep, stable dependencies (theme, form context, current tree item). Type with `InjectionKey`.
+Use only for deep, stable dependencies (form context, current tree item). Type with `InjectionKey`. The resume theme is not one of them: it is the `useResumeTheme` singleton.
 
 ```ts
 export const formKey: InjectionKey<FormContext> = Symbol('form');
@@ -81,7 +80,7 @@ Do not use provide/inject as a global store. That is Pinia.
 - Native `<form @submit.prevent>` as the baseline. The feedback form stays that way: `validateFeedback` in `utils/`, field errors and toast status in `useFeedbackForm`. Do not add VeeValidate for it.
 - For a form that outgrows that: VeeValidate + Zod (or Valibot). Schema is the source of truth for types and messages.
 - `defineModel` for field wrappers. Do not invent `value` + `input` emit pairs.
-- Disable submit while pending. Surface field-level and form-level errors. The feedback form clears a field error as soon as that field is valid again, and does not raise new errors until the next submit.
+- Disable submit while pending. Surface field-level and form-level errors. The feedback form clears a field error as soon as that field is valid again, and does not raise new errors until the next submit. An empty email is `required`; a malformed one is `invalid`.
 
 ## Styling
 
@@ -142,6 +141,8 @@ interface ImportMeta {
 - Manage focus when opening/closing dialogs. Prefer the native `<dialog>` or a well-tested library.
 - Do not ship color-only status. Add text or an icon with a label.
 - Respect `prefers-reduced-motion` for animations.
+- Check new text and control-border colors for WCAG AA in both themes: 4.5:1 for text, 3:1 for borders and the focus ring. Muted text starts at `color-mix(... 72%, transparent)`.
+- A `<ul>` with `list-style: none` needs `role="list"`. Safari/VoiceOver otherwise drops the list.
 
 ## Error handling
 
@@ -152,8 +153,9 @@ interface ImportMeta {
 
 ## ESLint / TS hygiene
 
-- `eslint-plugin-vue` essential + strongly-recommended, plus `vue/multi-word-component-names` with an allowlist for `App`.
-- `@typescript-eslint` recommended-type-checked when CI cost is acceptable; otherwise recommended + `vue-tsc` in CI.
+- What `eslint.config.ts` actually enables: `eslint-plugin-vue` `flat/essential`, `vueTsConfigs.recommended` (not `recommended-type-checked`), and `eslint-plugin-vuejs-accessibility` `flat/recommended`. There is no strongly-recommended Vue preset and no `vue/multi-word-component-names` allowlist.
+- `vuejs-accessibility/no-redundant-roles` is off so `role="list"` on a `list-style: none` list stays legal. Types are checked by `vue-tsc --build`, not by type-aware ESLint.
+- The same config enforces arrow functions (`func-style`, `prefer-arrow-callback`) and a blank line around `if` / `for` and before every `return`.
 - Ban `any`, unused vars (`_` prefix allowed), `v-html` without an override comment that explains sanitization.
 - `verbatimModuleSyntax`: type imports are `import type`.
 

@@ -40,7 +40,7 @@ const close = (): void => {
 
 ## Feature API module
 
-Not used today. The feedback submit builds `FormData` in `features/feedback/data/web3forms.ts` and does not map a JSON DTO. Copy this only when a screen starts reading a remote resource.
+Not used today. The feedback submit builds `FormData` in `features/feedback/data/web3forms.ts` — name, a required email, and a message, with the address sent as both `email` and `replyto` — and does not map a JSON DTO. Copy this only when a screen starts reading a remote resource.
 
 ```ts
 export type User = {
@@ -153,27 +153,28 @@ import { UserChart } from '@/features/users/async';
 
 ## Typed inject
 
-```ts
-import type { ComputedRef, InjectionKey, Ref } from 'vue';
+Not how the resume theme works. That theme is the `useResumeTheme` singleton: `ThemePreference` is `light | dark | system`, and `setTheme` writes it. Inject a deep, local context instead.
 
-export type ThemeContext = {
-  theme: Ref<'light' | 'dark'>;
-  isDark: ComputedRef<boolean>;
-  toggle: () => void;
+```ts
+import type { InjectionKey, Ref } from 'vue';
+
+export type PanelContext = {
+  open: Ref<boolean>;
+  close: () => void;
 };
 
-export const themeKey: InjectionKey<ThemeContext> = Symbol('theme');
+export const panelKey: InjectionKey<PanelContext> = Symbol('panel');
 ```
 
 ```ts
 import { inject } from 'vue';
 
-import { themeKey } from '@/features/theme/keys';
+import { panelKey } from '@/features/panel/keys';
 
-const theme = inject(themeKey);
+const panel = inject(panelKey);
 
-if (!theme) {
-  throw new Error('ThemeContext is missing');
+if (!panel) {
+  throw new Error('PanelContext is missing');
 }
 ```
 
